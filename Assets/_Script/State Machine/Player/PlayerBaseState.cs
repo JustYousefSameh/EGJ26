@@ -1,18 +1,24 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
-public class PlayerBaseState : MonoBehaviour
+public abstract class PlayerBaseState : State
 {
-    // Start is called before the first frame update
-    void Start()
+    private PlayerStateMachine playerStateMachine;
+
+    protected PlayerStateMachine PlayerStateMachine => playerStateMachine;
+
+    protected Vector2 movementInput;
+    protected float currentSpeed;
+
+    protected void Move()
     {
-        
+        Vector3 moveDirection = new Vector3(movementInput.x, 0, movementInput.y).normalized;
+        playerStateMachine.CharacterController.Move(currentSpeed * Time.deltaTime * moveDirection);
     }
 
-    // Update is called once per frame
-    void Update()
+    public PlayerBaseState(PlayerStateMachine playerStateMachine)
     {
-        
+        this.playerStateMachine = playerStateMachine;
     }
+
 }
