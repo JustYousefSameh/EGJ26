@@ -1,5 +1,3 @@
-using Cinemachine;
-using UnityEditor;
 using UnityEngine;
 
 [RequireComponent(typeof(CharacterController))]
@@ -13,8 +11,6 @@ public class RobotCharacterController : MonoBehaviour
 
     [Header("References")]
     [SerializeField] private InputReader inputReader;
-    [SerializeField] private CinemachineFreeLook cinemachineFreeLook;
-
 
     [Header("Settings")]
     [SerializeField] float moveSpeed = 5f;
