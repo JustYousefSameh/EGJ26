@@ -12,8 +12,16 @@ public class MovingPlatform : MonoBehaviour
 
     [Header("Movement Settings")]
     [SerializeField] private float timeBetweenWaypoints = 2f;
+    [SerializeField] private float waitTimeAtWaypoints = 1f;
+    [SerializeField] private float speed = 1f;
 
-    private int currentWaypointIndex = 0;
+
+    float elapsedTime = 0f;
+    float timeToNextWaypoint = 0f;
+
+
+    private int prevWaypointIndex = 0;
+    private int targetWaypointIndex = 0;
 
     private void Start()
     {
@@ -26,18 +34,42 @@ public class MovingPlatform : MonoBehaviour
 
         waypoints = waypoints.Select((pt) => transform.TransformPoint(pt)).ToList(); // Convert to local space
 
-        MovePlatform().Forget();
+        // MovePlatform().Forget();
     }
 
-    private async UniTask MovePlatform()
+    private void FixedUpdate()
     {
-        await transform.DOMove(waypoints[currentWaypointIndex], timeBetweenWaypoints).SetEase(Ease.OutCubic).AsyncWaitForCompletion();
+        elapsedTime += Time.deltaTime;
+        var elsapedPercentage = elapsedTime / timeToNextWaypoint;
+        // Ensure the platform moves smoothly with physics interactions
+        transform.position = Vector3.Lerp(waypoints[prevWaypointIndex], waypoints[targetWaypointIndex], elsapedPercentage);
 
-        currentWaypointIndex = (currentWaypointIndex + 1) % waypoints.Count;
-        await UniTask.WaitForSeconds(timeBetweenWaypoints);
-
-        MovePlatform().Forget();
+        if (elsapedPercentage >= 1f)
+        {
+            TargetNextWaypoint();
+        }
     }
+
+    private void TargetNextWaypoint()
+    {
+        prevWaypointIndex = targetWaypointIndex;
+        targetWaypointIndex = (targetWaypointIndex + 1) % waypoints.Count;
+
+        elapsedTime = 0f;
+
+        var distance = Vector3.Distance(waypoints[prevWaypointIndex], waypoints[targetWaypointIndex]);
+        timeToNextWaypoint = distance / speed;
+    }
+
+    // private async UniTask MovePlatform()
+    // {
+    //     await transform.DOMove(waypoints[currentWaypointIndex], timeBetweenWaypoints).SetEase(Ease.OutCubic).AsyncWaitForCompletion();
+    //
+    //     currentWaypointIndex = (currentWaypointIndex + 1) % waypoints.Count;
+    //     await UniTask.WaitForSeconds(waitTimeAtWaypoints);
+    //
+    //     MovePlatform().Forget();
+    // }
 
     // Add this inside the MovingPlatform class
     private void OnDrawGizmos()
@@ -54,5 +86,25 @@ public class MovingPlatform : MonoBehaviour
             Gizmos.DrawLine(worldPt, nextPt); // Draw a line between points
         }
     }
+
+    private void OnTriggerEnter(Collider other)
+    {
+        Debug.Log("Collision detected with: " + other.gameObject.name);
+        if (other.transform.CompareTag("Player"))
+        {
+            other.transform.SetParent(transform);
+        }
+    }
+
+    private void OnTriggerExit(Collider other)
+    {
+
+        Debug.Log("Collision exit detected with: " + other.gameObject.name);
+        if (other.transform.CompareTag("Player"))
+        {
+            other.transform.SetParent(null);
+        }
+    }
 }
+
 

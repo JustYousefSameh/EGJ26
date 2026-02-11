@@ -47,6 +47,8 @@ public class RobotCharacterController : MonoBehaviour
         controller = GetComponent<CharacterController>();
 
         inputReader.Jump += OnJump;
+
+        Application.targetFrameRate = 60;
     }
 
     void Update()
@@ -65,8 +67,8 @@ public class RobotCharacterController : MonoBehaviour
 
         float acdelerationFactor;
 
-        Quaternion targetRotation = Quaternion.LookRotation(movDir);
-        transform.rotation = Quaternion.RotateTowards(transform.rotation, targetRotation, rotationSpeed * Time.deltaTime);
+        // Quaternion targetRotation = Quaternion.LookRotation(movDir);
+        // transform.rotation = Quaternion.RotateTowards(transform.rotation, targetRotation, rotationSpeed * Time.deltaTime);
 
         switch (movementState)
         {
@@ -102,7 +104,7 @@ public class RobotCharacterController : MonoBehaviour
 
         if (controller.isGrounded && velocityY < 0)
         {
-            velocityY = -2f;
+            velocityY = -0.5f;
         }
 
         controller.Move(new Vector3(0, velocityY * Time.deltaTime * moveSpeed, 0));
